@@ -14,11 +14,11 @@ Comandos:
 
 import re
 import json
-import unicodedata
 from datetime import datetime
 from pathlib import Path
 
 from nova_json import cargar_json, guardar_json
+from nova_util import normalizar as _normalizar, palabras as _palabras, es_afirmativo, es_negativo
 
 BASE_DIR = Path(__file__).resolve().parent
 RECUERDOS_FILE = BASE_DIR / "recuerdos.json"
@@ -27,10 +27,11 @@ MEMORY_VIEJA = BASE_DIR / "memory.json"
 PATRON_RECORDAR = re.compile(r"^(?:recuerda|acuerdate|memoriza)\s+que\s+(.+)$")
 PATRON_OLVIDAR_NUM = re.compile(r"^(?:olvida|borra|elimina)\s+(?:el\s+)?recuerdo\s+(?:numero\s+)?(\d+)")
 PATRON_OLVIDAR_TEXTO = re.compile(r"^(?:olvida|borra|olvidate)\s+(?:de\s+)?que\s+(.+)$")
-FRASES_LISTAR = ("que recuerdas", "que sabes de mi", "que te he dicho")
+# "qué recuerdas", "dime qué sabes de mí"... pero NO "qué recuerdas de la segunda guerra mundial"
+PATRON_LISTAR = re.compile(
+    r"^(?:nova )?(?:dime |a ver )?(?:que|todo lo que) (?:recuerdas|sabes de mi|te he dicho|tienes guardado)"
+    r"(?: de mi| sobre mi| en tu memoria| en tus recuerdos)?(?: nova)?$")
 
-AFIRMATIVAS = {"si", "dale", "claro", "ok", "va", "guardalo", "adelante", "por favor"}
-NEGATIVAS = {"no", "nel", "cancela", "olvidalo"}
 
 # Memoria "núcleo": mientras tus recuerdos quepan en este tamaño, TODOS entran al prompt
 # (así no dependen de que preguntes con las mismas palabras). ~1200 caracteres son unos 15-20 datos.
@@ -49,11 +50,6 @@ STOP = {
     "por", "para", "como", "cual", "cuales", "donde", "cuando", "quien", "soy", "eres", "tengo",
     "tiene", "yo", "si", "no", "muy", "mas", "hay", "esta", "estoy", "son",
 }
-
-
-def _normalizar(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in texto if unicodedata.category(c) != "Mn").strip()
 
 
 def _tokens(texto):
@@ -215,15 +211,14 @@ def memoria_system(command, speak_fn):
     # 0) ¿Es respuesta a "¿Guardo esto en mis recuerdos?"
     if _pendiente_hechos is not None:
         hechos, _pendiente_hechos = _pendiente_hechos, None
-        palabras = cmd.split()
-        if palabras and (palabras[0] in AFIRMATIVAS or cmd in AFIRMATIVAS):
+        if es_afirmativo(cmd):
             recuerdos = _cargar()
             for h in hechos:
                 recuerdos.append({"texto": h, "creado": datetime.now().isoformat()})
             _guardar(recuerdos)
             speak_fn("Guardado.")
             return True
-        if any(p in NEGATIVAS for p in palabras[:2]):
+        if es_negativo(cmd):
             speak_fn("Está bien, no lo guardo.")
             return True
         # Si dijo otra cosa, se descarta y el comando sigue su camino normal
@@ -244,7 +239,7 @@ def memoria_system(command, speak_fn):
         return True
 
     # 2) Listar
-    if any(f in cmd for f in FRASES_LISTAR):
+    if PATRON_LISTAR.match(" ".join(_palabras(cmd))):
         recuerdos = _cargar()
         if not recuerdos:
             speak_fn("Todavía no me has pedido recordar nada.")
