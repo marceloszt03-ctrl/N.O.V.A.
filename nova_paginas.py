@@ -16,11 +16,12 @@ import os
 import re
 import difflib
 import subprocess
-import unicodedata
 import webbrowser
 from pathlib import Path
+from urllib.parse import quote_plus
 
 from nova_json import cargar_json, guardar_json
+from nova_util import normalizar as _normalizar
 
 # Anclado a la carpeta del script, para que funcione sin importar desde dónde se ejecute# noqa
 PAGINAS_FILE = Path(__file__).resolve().parent / "paginas.json"
@@ -30,7 +31,21 @@ PAGINAS_BASE = {
     "google": "https://google.com",
 }
 
-PATRON_ABRIR = re.compile(r"\b(abr\w*|entra\w*|ve a|quiero ver|ponme|llevame|muestrame)\b")# noqa
+# Verbos exactos: antes "abr\w*" también agarraba "abril" y "entra\w*" agarraba "entrada".
+PATRON_ABRIR = re.compile(r"\b(abre|abrir|abreme|abrelo|abrela|abran|entra|entrar|entrame|metete|"
+                          r"ve a|vete a|quiero ver|ponme|llevame|muestrame)\b")
+
+# Búsquedas: "busca gatos graciosos en youtube", "pon lo-fi en youtube",
+# "busca en google recetas de pozole", "googlea el clima en Monterrey"
+BUSCADORES = {
+    "youtube": "https://www.youtube.com/results?search_query=",
+    "google": "https://www.google.com/search?q=",
+}
+PATRON_BUSCAR_EN = re.compile(
+    r"^(?:busca|buscame|buscar|pon|ponme|reproduce|quiero ver|quiero escuchar)\s+(.+?)\s+en\s+(youtube|google)$")
+PATRON_BUSCAR_EN_2 = re.compile(
+    r"^(?:busca|buscame|buscar)\s+en\s+(youtube|google)\s+(.+)$")
+PATRON_GOOGLEA = re.compile(r"^(?:googlea|googlear|busca en internet|buscame en internet)\s+(.+)$")
 PATRON_AGREGAR = re.compile(
     r"^(?:agrega|anade|guarda|aprende)\s+(?:la\s+)?pagina\s+(.+?)\s+(?:es|con direccion|direccion)\s+(.+)$"# noqa
 )
@@ -51,12 +66,6 @@ def _abrir_url(url):
             subprocess.Popen([ruta, url])
             return
     webbrowser.open(url)
-
-
-def _normalizar(texto):
-    """Minúsculas y sin acentos, para comparar sin importar cómo lo escriba el reconocedor."""# noqa
-    texto = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in texto if unicodedata.category(c) != "Mn").strip()
 
 
 def _cargar():
@@ -97,7 +106,25 @@ def _buscar_pagina(cmd, paginas):
 
 def paginas_system(command, speak_fn):
     """Regresa True si el comando se manejó aquí; False si debe seguir al resto de NOVA."""# noqa
-    cmd = _normalizar(command)
+    cmd = _normalizar(command).rstrip(".!?¿¡ ").lstrip("¿¡ ")
+
+    # 0) Buscar algo en YouTube o Google
+    consulta = None
+    match = PATRON_BUSCAR_EN.match(cmd)
+    if match:
+        consulta, sitio = match.group(1), match.group(2)
+    else:
+        match = PATRON_BUSCAR_EN_2.match(cmd)
+        if match:
+            sitio, consulta = match.group(1), match.group(2)
+        else:
+            match = PATRON_GOOGLEA.match(cmd)
+            if match:
+                consulta, sitio = match.group(1), "google"
+    if consulta:
+        _abrir_url(BUSCADORES[sitio] + quote_plus(consulta))
+        speak_fn(f"Buscando {consulta} en {'YouTube' if sitio == 'youtube' else 'Google'}.")
+        return True
 
     # 1) Enseñar una página nueva
     match = PATRON_AGREGAR.match(cmd)
@@ -127,7 +154,8 @@ def paginas_system(command, speak_fn):
         return True
 
     # 3) Listar
-    if "pagina" in cmd and any(p in cmd.split() for p in ["que", "cuales", "dime", "conoces", "sabes"]):# noqa
+    if re.search(r"\bpaginas?\b", cmd) and any(
+            p in cmd.split() for p in ["que", "cuales", "dime", "conoces", "sabes"]):
         paginas = _cargar()
         speak_fn("Conozco: " + ", ".join(paginas))
         return True
