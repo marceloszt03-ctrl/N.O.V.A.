@@ -18,9 +18,14 @@ import os
 import re
 import ctypes
 import heapq
+import sys
+import time
 import threading
+import subprocess
 import unicodedata
 from pathlib import Path
+
+from nova_util import es_afirmativo, es_negativo
 
 # Carpetas que no vale la pena revisar (sistema, programas, basura de desarrollo)# noqa
 EXCLUIR_DIRS = {
@@ -35,7 +40,8 @@ EXT_EJECUTABLES = {
     ".wsf", ".scr", ".lnk", ".jar", ".reg", ".py", ".pyw",
 }
 
-PATRON_ABRIR = re.compile(r"\b(abr\w*|ejecuta\w*|corre|inicia\w*)\b")
+# Verbos exactos: antes "abr\w*" agarraba "abril" y "corre" agarraba "¿qué tan rápido corre...?"
+PATRON_ABRIR = re.compile(r"\b(abre|abrir|abreme|abrelo|abrela|ejecuta|ejecutar|inicia|iniciar)\b")
 PATRON_BUSCAR = re.compile(r"\b(busca\w*|encuentra\w*|localiza\w*)\b")
 
 RELLENO = {
@@ -46,12 +52,14 @@ RELLENO = {
 
 NUMEROS = {"1": 1, "uno": 1, "primero": 1, "primer": 1, "2": 2, "dos": 2, "segundo": 2,# noqa
            "3": 3, "tres": 3, "tercero": 3, "tercer": 3}
-AFIRMATIVAS = {"si", "dale", "claro", "ok", "va", "hazlo", "ejecutalo", "adelante"}# noqa
-NEGATIVAS = {"no", "cancela", "cancelar", "olvidalo"}
+# El índice se vuelve a armar en segundo plano si tiene más de 30 minutos,
+# así encuentra archivos nuevos sin reiniciar NOVA (mientras, usa el anterior).
+REINDEXAR_SEGUNDOS = 30 * 60
 
 _indice = []        # lista de (nombre_normalizado, ruta, es_carpeta)
 _listo = False
 _hilo = None
+_indexado_en = 0.0
 _pendiente = None   # {"tipo": "elegir", "rutas": [...]} o {"tipo": "confirmar", "ruta": ...}# noqa
 
 
@@ -80,7 +88,7 @@ def _raices():
 
 
 def _indexar():
-    global _indice, _listo
+    global _indice, _listo, _indexado_en
     nuevo = []
     for raiz in _raices():
         pila = [raiz]
@@ -103,12 +111,14 @@ def _indexar():
                 continue
     _indice = nuevo
     _listo = True
+    _indexado_en = time.time()
 
 
 def iniciar_indice():
     """Llama esto una vez al arrancar NOVA; el indexado corre en segundo plano."""# noqa
     global _hilo
-    if _hilo is None:
+    vencido = _listo and time.time() - _indexado_en > REINDEXAR_SEGUNDOS
+    if _hilo is None or (vencido and not _hilo.is_alive()):
         _hilo = threading.Thread(target=_indexar, daemon=True)
         _hilo.start()
 
@@ -131,7 +141,10 @@ def _buscar(tokens, solo_carpetas):
 
 def _lanzar(ruta, speak_fn):
     try:
-        os.startfile(ruta)
+        if os.name == "nt":
+            os.startfile(ruta)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", ruta])
         speak_fn(f"Abriendo {Path(ruta).name}")
     except Exception as e:
         print("Error:", e)
@@ -152,7 +165,7 @@ def archivos_system(command, speak_fn):
     """Regresa True si el comando se manejó aquí; False si debe seguir al resto de NOVA."""# noqa
     global _pendiente
     cmd = _normalizar(command)
-    palabras = cmd.split()
+    palabras = re.findall(r"[a-z0-9ñ]+", cmd)
 
     # 0) ¿Es la respuesta a algo que NOVA preguntó antes?
     if _pendiente is not None:
@@ -164,10 +177,10 @@ def archivos_system(command, speak_fn):
                     _abrir(pendiente["rutas"][n - 1], speak_fn)
                     return True
         else:
-            if palabras and palabras[0] in AFIRMATIVAS:
+            if es_afirmativo(cmd):
                 _lanzar(pendiente["ruta"], speak_fn)
                 return True
-            if any(p in NEGATIVAS for p in palabras[:2]):
+            if es_negativo(cmd):
                 speak_fn("Cancelado.")
                 return True
         # Si dijo otra cosa, se descarta lo pendiente y se sigue normal
@@ -182,7 +195,7 @@ def archivos_system(command, speak_fn):
     accion = "buscar" if es_buscar else "abrir"
 
     resto = PATRON_BUSCAR.sub(" ", PATRON_ABRIR.sub(" ", cmd))
-    tokens = [t for t in resto.split() if t not in RELLENO]
+    tokens = [t for t in re.findall(r"[\w\-]+", resto) if t not in RELLENO]
     if not tokens:
         if explicito:
             speak_fn("¿Cuál archivo o carpeta?")

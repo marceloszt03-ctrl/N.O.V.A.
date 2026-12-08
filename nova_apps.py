@@ -10,13 +10,25 @@ Si lo que dices no es una app instalada, regresa False para que otra parte de NO
 lo intente (por ejemplo, buscarlo como archivo).
 """
 
+import os
 import re
 import json
+import time
 import difflib
+import threading
 import subprocess
-import unicodedata
 
-PATRON_ABRIR = re.compile(r"\b(abr\w*|inicia\w*|ejecuta\w*|arranca\w*|lanza\w*|prende\w*)\b")# noqa
+from nova_util import normalizar as _normalizar
+
+# Verbos exactos: antes "abr\w*" agarraba "abril" y "lanza\w*" agarraba "lanzamiento",
+# y cada vez se lanzaba PowerShell (lento) aunque no quisieras abrir nada.
+PATRON_ABRIR = re.compile(
+    r"\b(abre|abrir|abreme|abrelo|abrela|inicia|iniciar|iniciame|ejecuta|ejecutar|"
+    r"arranca|arrancar|lanza|lanzar|prende|prender|enciende)\b")
+
+# Volver a pedir la lista a Windows (PowerShell tarda varios segundos) como mucho
+# cada 5 minutos, por si instalaste algo nuevo.
+RECARGA_SEGUNDOS = 300
 
 # Solo para nombres que la gente dice distinto a como se llama la app
 ALIAS = {
@@ -24,19 +36,20 @@ ALIAS = {
     "vscode": "visual studio code",
     "code": "visual studio code",
     "navegador": "google chrome",
+    "chrome": "google chrome",
+    "ajustes": "configuracion",
 }
 
 RELLENO_INICIO = {"el", "la", "los", "las", "mi", "mis", "un", "una", "programa", "aplicacion", "app"}# noqa
 
 _apps = None  # nombre normalizado -> AppID de Windows
-
-
-def _normalizar(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in texto if unicodedata.category(c) != "Mn").strip()
+_cargadas_en = 0.0
+_candado = threading.Lock()
 
 
 def _cargar_apps():
+    if os.name != "nt":
+        return {}
     comando = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-StartApps | ConvertTo-Json"# noqa
     try:
         r = subprocess.run(
@@ -94,9 +107,24 @@ def _buscar_app(cmd, apps):
     return cercano[0] if cercano else None
 
 
+def _obtener_apps(forzar=False):
+    global _apps, _cargadas_en
+    with _candado:
+        if _apps is None or forzar:
+            _apps = _cargar_apps()
+            _cargadas_en = time.time()
+        return _apps
+
+
+def iniciar_apps():
+    """Llama esto al arrancar: carga la lista de apps en segundo plano, así el
+    primer "abre spotify" no espera a PowerShell."""
+    if os.name == "nt":
+        threading.Thread(target=_obtener_apps, daemon=True).start()
+
+
 def apps_system(command, speak_fn):
     """Regresa True si abrió una app; False si debe seguir al resto de NOVA."""
-    global _apps
     cmd = _normalizar(command)
 
     if not PATRON_ABRIR.search(cmd):
@@ -104,18 +132,19 @@ def apps_system(command, speak_fn):
     if "archivo" in cmd or "carpeta" in cmd or "documento" in cmd:
         return False  # eso es trabajo del módulo de archivos
 
-    if _apps is None:
-        _apps = _cargar_apps()
+    if os.name != "nt":
+        return False
 
-    nombre = _buscar_app(cmd, _apps)
-    if nombre is None:
-        _apps = _cargar_apps()  # por si instalaste algo nuevo desde la última vez# noqa
-        nombre = _buscar_app(cmd, _apps)
+    apps = _obtener_apps()
+    nombre = _buscar_app(cmd, apps)
+    if nombre is None and time.time() - _cargadas_en > RECARGA_SEGUNDOS:
+        apps = _obtener_apps(forzar=True)  # por si instalaste algo nuevo
+        nombre = _buscar_app(cmd, apps)
     if nombre is None:
         return False
 
     try:
-        subprocess.Popen(["explorer", f"shell:AppsFolder\\{_apps[nombre]}"])
+        subprocess.Popen(["explorer", f"shell:AppsFolder\\{apps[nombre]}"])
         speak_fn(f"Abriendo {nombre}")
     except Exception as e:
         print("Error:", e)
