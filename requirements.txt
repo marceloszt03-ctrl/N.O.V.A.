@@ -1,0 +1,11 @@
+# Cerebro (modelo local .gguf)
+llama-cpp-python
+# Alarmas y recordatorios
+APScheduler
+# Solo para la versión de voz (N.O.V.A.BETA.py)
+pygame
+edge-tts
+SpeechRecognition
+PyAudio
+# Solo para correr las pruebas
+pytest

@@ -33,11 +33,24 @@ def palabras(texto):
 
 
 def _empieza_con(texto, opciones):
+    """True si la respuesta es la palabra sola ("sí") o empieza con ella y es
+    corta ("sí, por favor", "claro que sí"). En frases largas se pide una pausa
+    (coma o punto) después, para que "si mañana llueve avísame" NO cuente."""
     p = palabras(texto)
     if not p:
         return False
     junto = " ".join(p)
-    return any(junto == o or junto.startswith(o + " ") for o in opciones)
+    for o in opciones:
+        if junto == o:
+            return True
+        if junto.startswith(o + " "):
+            if len(p) <= 4:
+                return True
+            n = len(o.split())
+            primeras = re.match(r"\W*" + r"\W+".join([r"\w+"] * n) + r"\s*[,.;!]", normalizar(texto))
+            if primeras:
+                return True
+    return False
 
 
 def es_afirmativo(texto):
