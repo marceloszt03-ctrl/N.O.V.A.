@@ -210,6 +210,8 @@ def alarm_system(command, memory, save_memory_fn, speak_fn):
     if not es_comando_de_alarma(command):
         return False
     cmd = normalizar(command)
+    if re.match(r"^(abre|abrir|abreme|inicia|ejecuta)\b", cmd):
+        return False  # "abre la app de alarmas": eso es para el módulo de apps
 
     if PATRON_BORRAR.search(cmd):
         _borrar(cmd, memory, save_memory_fn, speak_fn)
