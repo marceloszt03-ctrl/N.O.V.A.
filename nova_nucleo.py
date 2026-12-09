@@ -27,7 +27,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from nova_json import cargar_json, guardar_json  # noqa: E402
-from nova_util import normalizar, palabras  # noqa: E402
+from nova_util import palabras  # noqa: E402
 from nova_alarmas import alarm_system, inicializar_alarmas  # noqa: E402
 from nova_seguimiento import (  # noqa: E402
     seguimiento_system, inicializar_seguimientos, ofrecer_seguimiento)

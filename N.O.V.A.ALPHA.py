@@ -2,7 +2,7 @@
 NOVA, versión de TEXTO: escribes en la consola y NOVA contesta escrito.
 
 Todo el "cerebro" (modelo, personalidad, módulos) está en nova_nucleo.py,
-compartido con la versión de voz (N.O.V.A.BETA.copia.PY).
+compartido con la versión de voz (N.O.V.A.BETA.py).
 Para cerrar: "salir", "nova, salir", "adiós" o Ctrl+C.
 """
 
