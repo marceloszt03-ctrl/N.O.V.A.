@@ -3,8 +3,8 @@ NOVA, versión de VOZ: escucha por micrófono y contesta hablando
 (voz de edge-tts). Mientras habla, puedes interrumpirla diciendo otra cosa,
 o callarla con "para", "silencio" o "cállate".
 
-Todo el "cerebro" (modelo, personalidad, módulos) está en nova_nucleo.py,
-compartido con la versión de texto (N.O.V.A.ALPHA.py).
+Todo el "cerebro" (modelo, personalidad, módulos) está en nova_nucleo_claude.py,
+compartido con la versión de texto (N.O.V.A.ALPHA.claude.py).
 Para cerrar: "salir", "nova, apágate", "adiós" o Ctrl+C.
 """
 
@@ -26,8 +26,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-import nova_nucleo as nucleo  # noqa: E402
-from nova_util import palabras  # noqa: E402
+import nova_nucleo_claude as nucleo  # noqa: E402
+from nova_util_claude import palabras  # noqa: E402
 
 
 # ---------------------------------------------------------

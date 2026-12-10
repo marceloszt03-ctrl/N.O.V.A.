@@ -18,7 +18,7 @@ import difflib
 import threading
 import subprocess
 
-from nova_util import normalizar as _normalizar
+from nova_util_claude import normalizar as _normalizar
 
 # Verbos exactos: antes "abr\w*" agarraba "abril" y "lanza\w*" agarraba "lanzamiento",
 # y cada vez se lanzaba PowerShell (lento) aunque no quisieras abrir nada.

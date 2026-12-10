@@ -1,4 +1,3 @@
-import os
 import importlib
 
 import pytest
@@ -9,12 +8,12 @@ def nucleo(tmp_path, monkeypatch):
     modelo = tmp_path / "modelo.gguf"
     modelo.write_bytes(b"")
     monkeypatch.setenv("NOVA_MODELO", str(modelo))
-    import nova_nucleo
-    importlib.reload(nova_nucleo)
-    monkeypatch.setattr(nova_nucleo, "MEMORY_FILE", tmp_path / "memory.json")
-    monkeypatch.setattr(nova_nucleo, "memory", {})
-    monkeypatch.setattr(nova_nucleo, "iniciar_indice", lambda: None)
-    return nova_nucleo
+    import nova_nucleo_claude
+    importlib.reload(nova_nucleo_claude)
+    monkeypatch.setattr(nova_nucleo_claude, "MEMORY_FILE", tmp_path / "memory.json")
+    monkeypatch.setattr(nova_nucleo_claude, "memory", {})
+    monkeypatch.setattr(nova_nucleo_claude, "iniciar_indice", lambda: None)
+    return nova_nucleo_claude
 
 
 def test_quitar_nova_y_salida(nucleo):

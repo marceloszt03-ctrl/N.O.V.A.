@@ -17,10 +17,10 @@ from datetime import datetime, timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
-from nova_util import normalizar
+from nova_util_claude import normalizar
 
 # El scheduler corre en segundo plano, sin bloquear el resto de NOVA.
-# (nova_seguimiento lo reutiliza.)
+# (nova_seguimiento_claude lo reutiliza.)
 scheduler = BackgroundScheduler()
 scheduler.start()
 

@@ -25,7 +25,7 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-from nova_util import es_afirmativo, es_negativo
+from nova_util_claude import es_afirmativo, es_negativo
 
 # Carpetas que no vale la pena revisar (sistema, programas, basura de desarrollo)# noqa
 EXCLUIR_DIRS = {

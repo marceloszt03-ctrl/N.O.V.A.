@@ -17,8 +17,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from nova_json import cargar_json, guardar_json
-from nova_util import normalizar as _normalizar, palabras as _palabras
+from nova_json_claude import cargar_json, guardar_json
+from nova_util_claude import normalizar as _normalizar, palabras as _palabras
 
 # Anclado a la carpeta del script (como paginas.json y recuerdos.json).
 AGENDA_FILE = Path(__file__).resolve().parent / "agenda.json"
@@ -34,7 +34,7 @@ NUMEROS = {"uno": 1, "primera": 1, "primero": 1, "primer": 1, "dos": 2, "segunda
 # GUARDAR / CARGAR
 # -------------------------
 def _cargar():
-    # Lectura segura (ver nova_json.py): si agenda.json se daña, no se cierra
+    # Lectura segura (ver nova_json_claude.py): si agenda.json se daña, no se cierra
     data = cargar_json(AGENDA_FILE, {})
     for cat in CATEGORIAS:
         data.setdefault(cat, [])

@@ -1,7 +1,7 @@
 """
 Núcleo ("cerebro") de NOVA, compartido por la versión de texto y la de voz.
 
-N.O.V.A.ALPHA.py (texto) y N.O.V.A.BETA.py (voz) usan este archivo, así un
+N.O.V.A.ALPHA.claude.py (texto) y N.O.V.A.BETA.claude.py (voz) usan este archivo, así un
 arreglo aquí sirve para ambas. Lo que cada versión pone por su cuenta es solo
 cómo escucha (teclado o micrófono) y cómo habla (texto o voz): se le pasa a
 procesar() como `speak`.
@@ -26,17 +26,17 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from nova_json import cargar_json, guardar_json  # noqa: E402
-from nova_util import palabras  # noqa: E402
-from nova_alarmas import alarm_system, inicializar_alarmas  # noqa: E402
-from nova_seguimiento import (  # noqa: E402
+from nova_json_claude import cargar_json, guardar_json  # noqa: E402
+from nova_util_claude import palabras  # noqa: E402
+from nova_alarmas_claude import alarm_system, inicializar_alarmas  # noqa: E402
+from nova_seguimiento_claude import (  # noqa: E402
     seguimiento_system, inicializar_seguimientos, ofrecer_seguimiento)
-from nova_memoria import (  # noqa: E402
+from nova_memoria_claude import (  # noqa: E402
     memoria_system, recuerdos_para_prompt, proponer_recuerdos)
-from nova_agenda import agenda_system  # noqa: E402
-from nova_paginas import paginas_system  # noqa: E402
-from nova_apps import apps_system, iniciar_apps  # noqa: E402
-from nova_archivos import archivos_system, iniciar_indice  # noqa: E402
+from nova_agenda_claude import agenda_system  # noqa: E402
+from nova_paginas_claude import paginas_system  # noqa: E402
+from nova_apps_claude import apps_system, iniciar_apps  # noqa: E402
+from nova_archivos_claude import archivos_system, iniciar_indice  # noqa: E402
 
 
 # -------------------------
@@ -83,7 +83,7 @@ def cargar_modelo():
     if ruta is None:
         raise FileNotFoundError(
             f"No se encontró el modelo GGUF:\n{MODEL_PATH}\n"
-            "Corrige MODEL_PATH en nova_nucleo.py, define la variable NOVA_MODELO, "
+            "Corrige MODEL_PATH en nova_nucleo_claude.py, define la variable NOVA_MODELO, "
             "o pon el .gguf en la carpeta de NOVA.")
     if ruta != MODEL_PATH:
         print(f"[aviso] No encontré {MODEL_PATH}; uso {ruta}")

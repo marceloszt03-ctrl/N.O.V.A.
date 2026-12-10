@@ -17,14 +17,14 @@ sys.path.insert(0, str(RAIZ))
 
 @pytest.fixture(autouse=True)
 def archivos_temporales(tmp_path, monkeypatch):
-    import nova_memoria
-    import nova_agenda
-    import nova_paginas
-    monkeypatch.setattr(nova_memoria, "RECUERDOS_FILE", tmp_path / "recuerdos.json")
-    monkeypatch.setattr(nova_memoria, "MEMORY_VIEJA", tmp_path / "memory.json")
-    monkeypatch.setattr(nova_agenda, "AGENDA_FILE", tmp_path / "agenda.json")
-    monkeypatch.setattr(nova_paginas, "PAGINAS_FILE", tmp_path / "paginas.json")
-    monkeypatch.setattr(nova_paginas, "_abrir_url", lambda url: None)
+    import nova_memoria_claude
+    import nova_agenda_claude
+    import nova_paginas_claude
+    monkeypatch.setattr(nova_memoria_claude, "RECUERDOS_FILE", tmp_path / "recuerdos.json")
+    monkeypatch.setattr(nova_memoria_claude, "MEMORY_VIEJA", tmp_path / "memory.json")
+    monkeypatch.setattr(nova_agenda_claude, "AGENDA_FILE", tmp_path / "agenda.json")
+    monkeypatch.setattr(nova_paginas_claude, "PAGINAS_FILE", tmp_path / "paginas.json")
+    monkeypatch.setattr(nova_paginas_claude, "_abrir_url", lambda url: None)
     yield
 
 

@@ -17,8 +17,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from nova_json import cargar_json, guardar_json
-from nova_util import normalizar as _normalizar, palabras as _palabras, es_afirmativo, es_negativo
+from nova_json_claude import cargar_json, guardar_json
+from nova_util_claude import normalizar as _normalizar, palabras as _palabras, es_afirmativo, es_negativo
 
 BASE_DIR = Path(__file__).resolve().parent
 RECUERDOS_FILE = BASE_DIR / "recuerdos.json"
@@ -62,7 +62,7 @@ def _tokens(texto):
 # GUARDAR / CARGAR
 # -------------------------
 def _guardar(recuerdos):
-    # Escritura segura: nunca deja recuerdos.json a medias (ver nova_json.py)
+    # Escritura segura: nunca deja recuerdos.json a medias (ver nova_json_claude.py)
     guardar_json(RECUERDOS_FILE, recuerdos)
 
 

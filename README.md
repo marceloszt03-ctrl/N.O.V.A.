@@ -9,11 +9,11 @@ con un modelo local (Phi-3 en formato `.gguf`).
 pip install -r requirements.txt
 ```
 
-- **Versión de texto:** `python N.O.V.A.ALPHA.py`
-- **Versión de voz:** `python N.O.V.A.BETA.py` (micrófono + bocinas; si no hay
+- **Versión de texto:** `python N.O.V.A.ALPHA.claude.py`
+- **Versión de voz:** `python N.O.V.A.BETA.claude.py` (micrófono + bocinas; si no hay
   micrófono, cambia sola a modo escrito)
 
-El modelo se busca en `MODEL_PATH` (en `nova_nucleo.py`). Si no está ahí, NOVA
+El modelo se busca en `MODEL_PATH` (en `nova_nucleo_claude.py`). Si no está ahí, NOVA
 busca cualquier `.gguf` en su carpeta, en `modelos/`, en Descargas y en
 Documentos. También puedes usar variables de entorno:
 
@@ -28,18 +28,18 @@ Documentos. También puedes usar variables de entorno:
 
 | Módulo | Ejemplos |
 |---|---|
-| Plática (`nova_nucleo`) | "hola, ¿cómo estás?", "nueva conversación", "ayuda" |
+| Plática (`nova_nucleo_claude`) | "hola, ¿cómo estás?", "nueva conversación", "ayuda" |
 | Hora y fecha | "¿qué hora es?", "¿qué día es hoy?" |
-| Memoria (`nova_memoria`) | "recuerda que mi perro se llama Max", "qué recuerdas", "olvida el recuerdo 2". Si le cuentas algo de ti, te ofrece guardarlo. |
-| Alarmas (`nova_alarmas`) | "alarma a las 7:30 pm", "despiértame a las 6 y media", "alarma para mañana a las 7", "qué alarmas tengo", "quita la alarma de las 7" |
-| Recordatorios (`nova_seguimiento`) | "recuérdame en media hora que saque la ropa", "recuérdame a las 5 de la tarde que llame a mi mamá", "recuérdame que compre leche" (pregunta cuándo), "qué recordatorios tengo" |
-| Agenda (`nova_agenda`) | "agrega tarea comprar filamento", "qué tareas tengo", "ya terminé la tarea comprar filamento", "qué tengo pendiente" |
-| Páginas (`nova_paginas`) | "abre youtube", "busca gatos en youtube", "googlea el clima", "agrega la página github es github punto com" |
-| Apps (`nova_apps`, Windows) | "abre spotify", "inicia vs code" |
-| Archivos (`nova_archivos`, Windows) | "abre el archivo tesis final", "busca la carpeta proyecto nova" |
+| Memoria (`nova_memoria_claude`) | "recuerda que mi perro se llama Max", "qué recuerdas", "olvida el recuerdo 2". Si le cuentas algo de ti, te ofrece guardarlo. |
+| Alarmas (`nova_alarmas_claude`) | "alarma a las 7:30 pm", "despiértame a las 6 y media", "alarma para mañana a las 7", "qué alarmas tengo", "quita la alarma de las 7" |
+| Recordatorios (`nova_seguimiento_claude`) | "recuérdame en media hora que saque la ropa", "recuérdame a las 5 de la tarde que llame a mi mamá", "recuérdame que compre leche" (pregunta cuándo), "qué recordatorios tengo" |
+| Agenda (`nova_agenda_claude`) | "agrega tarea comprar filamento", "qué tareas tengo", "ya terminé la tarea comprar filamento", "qué tengo pendiente" |
+| Páginas (`nova_paginas_claude`) | "abre youtube", "busca gatos en youtube", "googlea el clima", "agrega la página github es github punto com" |
+| Apps (`nova_apps_claude`, Windows) | "abre spotify", "inicia vs code" |
+| Archivos (`nova_archivos_claude`, Windows) | "abre el archivo tesis final", "busca la carpeta proyecto nova" |
 
 En la versión de voz puedes interrumpir a NOVA hablando, o callarla con
-"para", "silencio" o "cállate". Al principio de `N.O.V.A.BETA.py` hay opciones
+"para", "silencio" o "cállate". Al principio de `N.O.V.A.BETA.claude.py` hay opciones
 (`PALABRA_OBLIGATORIA`, `SOLO_INTERRUMPIR_CON_NOVA`, voz, velocidad).
 
 ## Pruebas

@@ -20,8 +20,8 @@ import webbrowser
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from nova_json import cargar_json, guardar_json
-from nova_util import normalizar as _normalizar
+from nova_json_claude import cargar_json, guardar_json
+from nova_util_claude import normalizar as _normalizar
 
 # Anclado a la carpeta del script, para que funcione sin importar desde dónde se ejecute# noqa
 PAGINAS_FILE = Path(__file__).resolve().parent / "paginas.json"
@@ -72,7 +72,7 @@ def _cargar():
     if not PAGINAS_FILE.exists():
         _guardar(PAGINAS_BASE)
         return dict(PAGINAS_BASE)
-    # Lectura y escritura seguras (ver nova_json.py): si paginas.json se daña,# noqa
+    # Lectura y escritura seguras (ver nova_json_claude.py): si paginas.json se daña,# noqa
     # se aparta y NOVA vuelve a las páginas base en vez de cerrarse.
     return cargar_json(PAGINAS_FILE, PAGINAS_BASE)
 

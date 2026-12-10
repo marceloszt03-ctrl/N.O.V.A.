@@ -19,8 +19,8 @@ import re
 import uuid
 from datetime import datetime, timedelta
 
-from nova_alarmas import scheduler, _leer_hora  # mismo scheduler y lector de horas
-from nova_util import normalizar, es_afirmativo, es_negativo
+from nova_alarmas_claude import scheduler, _leer_hora  # mismo scheduler y lector de horas
+from nova_util_claude import normalizar, es_afirmativo, es_negativo
 
 FRASES_RIESGO = [
     "voy a probar", "por primera vez", "nunca lo he", "sin dormir",
