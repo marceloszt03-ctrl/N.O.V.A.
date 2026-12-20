@@ -24,7 +24,7 @@ def pc_falso(monkeypatch):
     monkeypatch.setattr(pc, "brillo", lambda n: llamadas.append(("brillo", n)) or "ok")
     monkeypatch.setattr(pc, "bloquear", lambda: llamadas.append(("bloquear",)) or "ok")
     monkeypatch.setattr(pc, "energia", lambda a: llamadas.append(("energia", a)) or "¿seguro?")
-    monkeypatch.setattr(pc, "captura", lambda: llamadas.append(("captura",)) or "ok")
+    monkeypatch.setattr(pc, "captura", lambda: llamadas.append(("captura",)) or __import__("pathlib").Path("/x/NOVA/c.png"))
     monkeypatch.setattr(pc, "estado_sistema", lambda: llamadas.append(("estado",)) or "ok")
     return llamadas
 

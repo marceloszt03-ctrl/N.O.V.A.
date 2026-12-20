@@ -1,11 +1,17 @@
-# Cerebro (modelo local .gguf)
+# Cerebro (modelo local .gguf). Opcional en NOVA FUSIÓN si usas Ollama o nube.
 llama-cpp-python
 # Alarmas y recordatorios
 APScheduler
-# Solo para la versión de voz (N.O.V.A.BETA.py)
+# Voz (N.O.V.A.BETA y N.O.V.A.FUSION)
 pygame
 edge-tts
 SpeechRecognition
 PyAudio
+# NOVA FUSIÓN (opcionales: NOVA te dice cuál falta con --diagnostico)
+psutil          # batería, procesador, memoria
+pillow          # capturas y ver la pantalla
+ddgs            # leer resultados de búsquedas y noticias
+pyperclip       # leer el portapapeles
+uiautomation; sys_platform == "win32"   # modo piloto
 # Solo para correr las pruebas
 pytest

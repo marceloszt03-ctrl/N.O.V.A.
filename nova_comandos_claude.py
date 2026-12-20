@@ -56,6 +56,13 @@ def _acciones(_m):
         f"{a.get('accion')} {a.get('detalle', '')}".strip() for a in acciones) + "."
 
 
+def _captura():
+    archivo = pc.captura()
+    if not archivo:
+        return "No pude tomar la captura."
+    return f"Listo, guardé la captura en tu carpeta {archivo.parent.name} de Imágenes."
+
+
 def _piloto(m):
     import nova_piloto_claude as piloto
     return piloto.ejecutar_tarea(m.group("tarea"))
@@ -90,7 +97,7 @@ COMANDOS = [
     (r"^(?:bloquea|bloquear|bloqueame)\s+(?:la\s+)?(?:pc|compu|computadora|pantalla|sesion|maquina)$",
      lambda m: pc.bloquear()),
     (r"^(?:toma|tomale|saca|haz)\s+(?:una\s+)?(?:captura|screenshot|foto)(?:\s+de(?:\s+la)?\s+pantalla)?$",
-     lambda m: pc.captura()),
+     lambda m: _captura()),
     (r"^(?:que|que es lo que)\s+(?:hay|ves|aparece|se ve|tengo)\s+(?:en\s+)?(?:mi|la|esta)\s+pantalla$|"
      r"^(?:lee|leeme|mira|ve|describe(?:me)?)\s+(?:mi|la)\s+pantalla$",
      _pantalla),
