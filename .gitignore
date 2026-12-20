@@ -11,3 +11,9 @@ paginas.json
 # Modelos (pesan GB)
 *.gguf
 modelos/
+
+# NOVA FUSIÓN: llaves y registros personales
+llaves.env
+nova_trazas.jsonl
+nova_acciones.jsonl
+capturas/

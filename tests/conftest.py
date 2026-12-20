@@ -25,6 +25,18 @@ def archivos_temporales(tmp_path, monkeypatch):
     monkeypatch.setattr(nova_agenda_claude, "AGENDA_FILE", tmp_path / "agenda.json")
     monkeypatch.setattr(nova_paginas_claude, "PAGINAS_FILE", tmp_path / "paginas.json")
     monkeypatch.setattr(nova_paginas_claude, "_abrir_url", lambda url: None)
+    # NOVA FUSIÓN: registros en la carpeta temporal y sin llaves ni Ollama reales
+    import nova_seguridad_claude
+    import nova_cerebro_claude
+    import nova_nucleo_claude
+    monkeypatch.setattr(nova_seguridad_claude, "REGISTRO", tmp_path / "acciones.jsonl")
+    monkeypatch.setattr(nova_cerebro_claude, "TRAZAS_FILE", tmp_path / "trazas.jsonl")
+    monkeypatch.setattr(nova_nucleo_claude, "MEMORY_FILE", tmp_path / "memory.json")
+    monkeypatch.setattr(nova_cerebro_claude, "ollama_disponible", lambda: False)
+    for var in list(nova_cerebro_claude.os.environ):
+        if var.endswith("_API_KEY") or var.startswith("NOVA_"):
+            monkeypatch.delenv(var, raising=False)
+    nova_seguridad_claude.confirmaciones._pendiente = None
     yield
 
 

@@ -372,35 +372,42 @@ def basicos_system(pregunta, historial, speak):
 # -------------------------
 # ARRANQUE Y PROCESO
 # -------------------------
-def iniciar(speak):
+def iniciar(speak, modelo_obligatorio=True):
     """Llama esto una vez al arrancar: carga el modelo, reactiva lo pendiente
-    de sesiones anteriores y empieza a indexar apps y archivos en segundo plano."""
-    cargar_modelo()
+    de sesiones anteriores y empieza a indexar apps y archivos en segundo plano.
+    Con modelo_obligatorio=False (NOVA FUSIÓN) el modelo local es opcional:
+    si no está, NOVA sigue con Ollama o la nube."""
+    if modelo_obligatorio or _buscar_modelo():
+        try:
+            cargar_modelo()
+        except Exception as e:
+            if modelo_obligatorio:
+                raise
+            print(f"[aviso] No pude cargar el modelo local ({e}); sigo sin él.")
     inicializar_alarmas(memory, speak, save_memory)
     inicializar_seguimientos(memory, speak, save_memory)
     iniciar_indice()
     iniciar_apps()
 
 
+def modulos(pregunta, historial, speak):
+    """Pasa el mensaje por los módulos de NOVA (sin modelo). True si alguno lo atendió."""
+    return bool(
+        seguimiento_system(pregunta, memory, save_memory, speak)
+        or memoria_system(pregunta, speak)
+        or basicos_system(pregunta, historial, speak)
+        or agenda_system(pregunta, speak)
+        or alarm_system(pregunta, memory, save_memory, speak)
+        or paginas_system(pregunta, speak)
+        or apps_system(pregunta, speak)
+        or archivos_system(pregunta, speak))
+
+
 def procesar(pregunta, historial, speak):
     """Atiende un mensaje (ya sin 'nova'). El orden importa: los módulos con
     respuestas pendientes ("sí"/"no") van primero, y los que abren cosas van
     de lo más específico (páginas) a lo más general (archivos)."""
-    if seguimiento_system(pregunta, memory, save_memory, speak):
-        return
-    if memoria_system(pregunta, speak):
-        return
-    if basicos_system(pregunta, historial, speak):
-        return
-    if agenda_system(pregunta, speak):
-        return
-    if alarm_system(pregunta, memory, save_memory, speak):
-        return
-    if paginas_system(pregunta, speak):
-        return
-    if apps_system(pregunta, speak):
-        return
-    if archivos_system(pregunta, speak):
+    if modulos(pregunta, historial, speak):
         return
 
     speak(ask_local_model(pregunta, historial))

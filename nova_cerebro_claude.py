@@ -328,3 +328,17 @@ def _ciclo_herramientas(motor, pregunta, historial, herramientas):
                              "content": ocultar(resultado if isinstance(resultado, str)
                                                 else json.dumps(resultado, ensure_ascii=False))})
     return "Me tardé demasiado en resolverlo. ¿Me lo pides de otra forma?", usadas
+
+
+def generar_corto(prompt):
+    """Texto breve sin herramientas (ej. extraer datos para recordar). Usa el
+    modelo local si está; si no, Ollama o la nube."""
+    import nova_nucleo_claude as nucleo
+    disponibles = motores_disponibles()
+    if "local" in disponibles:
+        return nucleo.generar_corto(prompt)
+    for m in ("ollama", "nube"):
+        if m in disponibles:
+            msg = chat_openai(m, [{"role": "user", "content": prompt}], max_tokens=150)
+            return msg.get("content") or ""
+    return ""
