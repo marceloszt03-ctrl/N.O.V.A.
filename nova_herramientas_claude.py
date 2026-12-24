@@ -254,7 +254,8 @@ def resumen_del_dia(ciudad=""):
             f"{a['hora']}:{a['minuto']:02d}" for a in sorted(alarmas, key=lambda a: (a["hora"], a["minuto"]))) + ".")
     pendientes = [s for s in mem.get("seguimientos", []) if s.get("cuando", "").startswith(hoy)]
     if pendientes:
-        partes.append(f"Tienes {len(pendientes)} recordatorios para hoy.")
+        n = len(pendientes)
+        partes.append(f"Tienes {n} {'recordatorio' if n == 1 else 'recordatorios'} para hoy.")
     try:
         import nova_agenda_claude as agenda
         a = agenda._cargar()
